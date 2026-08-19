@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Anka — A Numerology Reading</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,500;9..144,600;9..144,700&family=Work+Sans:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #FFFFFF;
+    --bg-soft: #F7F6FB;
+    --card: #FFFFFF;
+    --card-line: #E4E1EE;
+    --gold: #A9793B;
+    --gold-dim: #C9A15A;
+    --violet: #7C6AD6;
+    --ink: #211C35;
+    --ink-dim: #6B6480;
+    --friend: #3F9556;
+    --enemy: #B85A48;
+    --neutral: #7A7391;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(ellipse 900px 500px at 15% -10%, rgba(140,122,230,0.08), transparent 60%),
+      radial-gradient(ellipse 700px 500px at 100% 0%, rgba(201,161,90,0.07), transparent 55%),
+      var(--bg);
+    color:var(--ink);
+    font-family:'Work Sans', sans-serif;
+    font-weight:400;
+    line-height:1.55;
+    min-height:100vh;
+  }
+  ::selection{ background:var(--gold); color:#FFFFFF; }
+  h1,h2,h3,.display{ font-family:'Fraunces', serif; letter-spacing:0.01em; }
+  .mono{ font-family:'Space Mono', monospace; }
+  a{color:var(--gold);}
+
+  .wrap{ max-width:920px; margin:0 auto; padding: 56px 24px 100px; }
+
+  /* ---------- Header / Hero ---------- */
+  header.hero{ margin-bottom:48px; }
+  .eyebrow{
+    font-family:'Space Mono', monospace;
+    font-size:12px;
+    letter-spacing:0.22em;
+    text-transform:uppercase;
+    color:var(--gold);
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:18px;
+  }
+  .eyebrow::before{ content:''; width:22px; height:1px; background:var(--gold-dim); display:inline-block; }
+  h1.display{
+    font-size: clamp(34px, 5.4vw, 56px);
+    font-weight:600;
+    margin:0 0 14px;
+    color:var(--ink);
+  }
+  h1.display em{ font-style:italic; color:var(--gold); font-weight:500; }
+  .hero p.sub{
+    max-width:52ch;
+    color:var(--ink-dim);
+    font-size:16px;
+    margin:0;
+  }
+
+  /* ---------- Form ---------- */
+  form.cast{
+    margin-top:40px;
+    background: linear-gradient(180deg, var(--card), var(--bg-soft));
+    border:1px solid var(--card-line);
+    border-radius:18px;
+    padding:32px;
+    position:relative;
+    overflow:hidden;
+  }
+  form.cast::after{
+    content:'';
+    position:absolute; inset:0;
+    background:
+      repeating-linear-gradient(115deg, rgba(201,161,90,0.035) 0 1px, transparent 1px 90px);
+    pointer-events:none;
+  }
+  .field-row{ display:grid; grid-template-columns: 1fr 1fr; gap:20px; margin-bottom:20px; }
+  .field-row.single{ grid-template-columns: 1fr; }
+  .field{ display:flex; flex-direction:column; gap:8px; }
+  .field label{
+    font-family:'Space Mono', monospace;
+    font-size:11px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--ink-dim);
+  }
+  .field input[type=text], .field input[type=date], .field input[type=time], .field input[type=tel]{
+    background:var(--bg-soft);
+    border:1px solid var(--card-line);
+    border-radius:10px;
+    padding:12px 14px;
+    color:var(--ink);
+    font-family:'Work Sans', sans-serif;
+    font-size:15px;
+    outline:none;
+    transition: border-color .15s ease, box-shadow .15s ease;
+  }
+  .field input::placeholder{ color:#9791AC; }
+  .field input:focus{ border-color:var(--gold); box-shadow:0 0 0 3px rgba(201,161,90,0.18); }
+  .field-hint{ font-size:12px; color:#8983A0; }
+
+  .gender-toggle{ display:flex; gap:8px; }
+  .gender-toggle button{
+    flex:1;
+    background:var(--bg-soft);
+    border:1px solid var(--card-line);
+    color:var(--ink-dim);
+    padding:11px 10px;
+    border-radius:10px;
+    font-family:'Work Sans',sans-serif;
+    font-size:14px;
+    cursor:pointer;
+    transition:.15s ease;
+  }
+  .gender-toggle button.active{
+    border-color:var(--gold);
+    color:var(--ink);
+    background:rgba(201,161,90,0.14);
+  }
+  .gender-toggle button:focus-visible{ outline:2px solid var(--gold); outline-offset:2px; }
+
+  .cast-btn{
+    margin-top:6px;
+    width:100%;
+    background: linear-gradient(180deg, var(--gold), var(--gold-dim));
+    color:#171126;
+    border:none;
+    border-radius:10px;
+    padding:15px 20px;
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size:16px;
+    letter-spacing:0.02em;
+    cursor:pointer;
+    transition: transform .12s ease, box-shadow .12s ease;
+  }
+  .cast-btn:hover{ transform: translateY(-1px); box-shadow:0 10px 24px rgba(201,161,90,0.22); }
+  .cast-btn:focus-visible{ outline:2px solid var(--violet); outline-offset:3px; }
+  .cast-btn:active{ transform:translateY(0); }
+  .error-msg{ color:var(--enemy); font-size:13px; margin-top:10px; display:none; font-family:'Space Mono',monospace; }
+
+  /* ---------- Report ---------- */
+  #report{ margin-top:56px; display:none; }
+  #report.visible{ display:block; animation: fadein .5s ease; }
+  @keyframes fadein{ from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:none;} }
+
+  .report-head{ margin-bottom:36px; border-bottom:1px solid var(--card-line); padding-bottom:24px; }
+  .report-head .name{ font-size:26px; font-weight:600; color:var(--ink); }
+  .report-head .meta{ font-family:'Space Mono',monospace; font-size:12.5px; color:var(--ink-dim); margin-top:6px; }
+
+  .section{ margin-bottom:44px; }
+  .section-title{
+    display:flex; align-items:baseline; gap:12px; margin-bottom:18px;
+  }
+  .section-title h2{ font-size:20px; font-weight:600; margin:0; color:var(--ink); }
+  .section-title .idx{ font-family:'Space Mono',monospace; font-size:12px; color:var(--gold-dim); letter-spacing:0.1em; }
+  .section-title .line{ flex:1; height:1px; background:var(--card-line); }
+
+  .core-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:14px; }
+  .core-card{
+    background:var(--card); border:1px solid var(--card-line); border-radius:14px;
+    padding:20px 16px; text-align:center;
+  }
+  .core-card .val{ font-family:'Fraunces',serif; font-size:40px; font-weight:600; color:var(--gold); line-height:1; }
+  .core-card .lbl{ font-family:'Space Mono',monospace; font-size:11px; letter-spacing:0.1em; text-transform:uppercase; color:var(--ink-dim); margin-top:10px; }
+  .core-card .basis{ font-size:12px; color:#65607A; margin-top:6px; }
+
+  .callout{
+    background:rgba(140,122,230,0.06); border:1px solid rgba(140,122,230,0.28);
+    border-radius:12px; padding:16px 18px; font-size:14.5px; color:#3A3354; margin-top:16px;
+  }
+  .callout strong{ color:var(--violet); }
+
+  .info-strip{
+    display:flex; gap:24px; flex-wrap:wrap;
+    font-family:'Space Mono',monospace; font-size:12.5px; color:var(--ink-dim);
+    background:var(--card); border:1px solid var(--card-line); border-radius:12px; padding:14px 18px;
+  }
+  .info-strip b{ color:var(--ink); }
+
+  /* Lo Shu grid signature element */
+  .loshu-wrap{ display:flex; gap:32px; flex-wrap:wrap; align-items:flex-start; }
+  .loshu-grid{
+    display:grid; grid-template-columns:repeat(3,86px); grid-template-rows:repeat(3,86px);
+    gap:6px; flex-shrink:0;
+  }
+  .loshu-cell{
+    border:1px solid var(--card-line); border-radius:10px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    background:var(--bg-soft); position:relative;
+  }
+  .loshu-cell.present{
+    border-color:var(--gold);
+    background: radial-gradient(circle at 50% 30%, rgba(201,161,90,0.18), rgba(201,161,90,0.04));
+    box-shadow: inset 0 0 0 1px rgba(201,161,90,0.35);
+  }
+  .loshu-cell .digit{ font-family:'Fraunces',serif; font-size:30px; font-weight:600; color:#C7C2D9; }
+  .loshu-cell.present .digit{ color:#8F6522; }
+  .loshu-cell .count{ font-family:'Space Mono',monospace; font-size:10px; color:var(--gold-dim); margin-top:2px; }
+  .loshu-side{ flex:1; min-width:220px; }
+  .loshu-side .row{ margin-bottom:14px; }
+  .loshu-side .row .k{ font-family:'Space Mono',monospace; font-size:11px; letter-spacing:0.1em; text-transform:uppercase; color:var(--ink-dim); margin-bottom:6px; }
+  .missing-list{ display:flex; gap:8px; flex-wrap:wrap; }
+  .missing-chip{
+    font-family:'Space Mono',monospace; font-size:13px; color:var(--enemy);
+    border:1px solid rgba(201,122,107,0.4); background:rgba(201,122,107,0.08);
+    border-radius:6px; padding:4px 9px;
+  }
+
+  table.data{ width:100%; border-collapse:collapse; font-size:14px; }
+  table.data th{
+    text-align:left; font-family:'Space Mono',monospace; font-size:11px; letter-spacing:0.08em; text-transform:uppercase;
+    color:var(--ink-dim); border-bottom:1px solid var(--card-line); padding:10px 12px;
+  }
+  table.data td{ padding:12px; border-bottom:1px solid #EBE8F2; vertical-align:top; }
+  table.data tr:last-child td{ border-bottom:none; }
+  .tag{
+    display:inline-block; font-family:'Space Mono',monospace; font-size:11px; padding:3px 9px; border-radius:20px;
+    letter-spacing:0.04em;
+  }
+  .tag.friend{ background:rgba(127,191,143,0.14); color:var(--friend); border:1px solid rgba(127,191,143,0.35); }
+  .tag.enemy{ background:rgba(201,122,107,0.14); color:var(--enemy); border:1px solid rgba(201,122,107,0.35); }
+  .tag.neutral{ background:rgba(154,147,174,0.14); color:var(--neutral); border:1px solid rgba(154,147,174,0.35); }
+
+  .career-grid{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .career-card{
+    background:var(--card); border:1px solid var(--card-line); border-radius:12px; padding:16px 18px;
+  }
+  .career-card .field-name{ font-family:'Fraunces',serif; font-weight:600; font-size:16px; color:var(--ink); margin-bottom:6px; }
+  .career-card .why{ font-size:13.5px; color:var(--ink-dim); }
+  .avoid-box{
+    margin-top:16px; padding:14px 18px; border-radius:12px;
+    background:rgba(184,90,72,0.05); border:1px solid rgba(184,90,72,0.25); font-size:14px; color:#7A3B2C;
+  }
+
+  .summary-list{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:12px; }
+  .summary-list li{
+    padding-left:22px; position:relative; font-size:14.5px; color:var(--ink);
+  }
+  .summary-list li::before{
+    content:'✦'; position:absolute; left:0; top:1px; color:var(--gold); font-size:13px;
+  }
+
+  .disclaimer{
+    margin-top:48px; padding-top:20px; border-top:1px solid var(--card-line);
+    font-size:12.5px; color:#65607A; line-height:1.6;
+  }
+
+  .reset-btn{
+    margin-top:28px; background:transparent; border:1px solid var(--card-line); color:var(--ink-dim);
+    font-family:'Space Mono',monospace; font-size:12px; letter-spacing:0.08em; text-transform:uppercase;
+    padding:10px 16px; border-radius:8px; cursor:pointer;
+  }
+  .reset-btn:hover{ border-color:var(--gold-dim); color:var(--ink); }
+
+  @media (max-width:640px){
+    .field-row{ grid-template-columns:1fr; }
+    .core-grid{ grid-template-columns:repeat(2,1fr); }
+    .career-grid{ grid-template-columns:1fr; }
+    .loshu-wrap{ flex-direction:column; }
+    .loshu-grid{ grid-template-columns:repeat(3,72px); grid-template-rows:repeat(3,72px); }
+    .wrap{ padding:36px 16px 80px; }
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration:0.01ms !important; transition-duration:0.01ms !important; }
+  }
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div class="eyebrow" id="txtEyebrow">Numerology · Cast a reading</div>
+    <h1 class="display" id="txtTitle">Every name<br>reduces to <em>one number</em>.</h1>
+    <p class="sub" id="txtSub">Enter a name and date of birth to generate a full Chaldean numerology reading — core numbers, Lo Shu grid, marriage compatibility, and career fit, built the same way as a traditional printed report.</p>
+    <div class="gender-toggle" id="langToggle" role="group" aria-label="Report language" style="max-width:240px;margin-top:18px;">
+      <button type="button" data-lang="en" class="active">English</button>
+      <button type="button" data-lang="hi">हिन्दी</button>
+    </div>
+  </header>
+
+  <form class="cast" id="castForm">
+    <div class="field-row">
+      <div class="field">
+        <label for="fullName" id="lblFullName">Full name</label>
+        <input type="text" id="fullName" placeholder="As used in daily life" autocomplete="off" required>
+      </div>
+      <div class="field">
+        <label for="dob" id="lblDob">Date of birth</label>
+        <input type="date" id="dob" required>
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label id="lblGender">Gender <span style="opacity:.6">(for Kua number)</span></label>
+        <div class="gender-toggle" role="group" aria-label="Gender for Kua number">
+          <button type="button" data-g="male" class="active" id="btnMale">Male</button>
+          <button type="button" data-g="female" id="btnFemale">Female</button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="mobile" id="lblMobile">Mobile number <span style="opacity:.6">(optional)</span></label>
+        <input type="tel" id="mobile" placeholder="e.g. 8595907790" autocomplete="off">
+      </div>
+    </div>
+    <button type="submit" class="cast-btn" id="btnGenerate">Generate reading</button>
+    <div class="error-msg" id="errMsg"></div>
+  </form>
+
+  <section id="report"></section>
+
+</div>
+
+<script>
+(function(){
+
+  /* ---------------- core math ---------------- */
+  function digitSum(n){
+    return String(Math.abs(n)).split('').reduce((a,d)=>a+(parseInt(d)||0),0);
+  }
+  function reduceFull(n){
+    n = Math.abs(n);
+    while(n>9){ n = digitSum(n); }
+    return n;
+  }
+  function sumOfString(str){
+    let s=0; for(const c of str){ if(/[0-9]/.test(c)) s+=parseInt(c); } return s;
+  }
+
+  const CHALDEAN = {A:1,I:1,J:1,Q:1,Y:1, B:2,K:2,R:2, C:3,G:3,L:3,S:3, D:4,M:4,T:4, E:5,H:5,N:5,X:5, U:6,V:6,W:6, O:7,Z:7, F:8,P:8};
+  function namankBreakdown(fullName){
+    const words = fullName.trim().toUpperCase().split(/\s+/).filter(Boolean);
+    const parts = words.map(w=>{
+      let s=0; for(const ch of w){ if(CHALDEAN[ch]) s+=CHALDEAN[ch]; }
+      return {word:w, sum:s};
+    });
+    const total = parts.reduce((a,p)=>a+p.sum,0);
+    return {parts, total, reduced: reduceFull(total)};
+  }
+
+  function mulank(day){ return reduceFull(day); }
+
+  function bhagyank(day, month, year){
+    const str = String(day).padStart(2,'0') + String(month).padStart(2,'0') + String(year);
+    return reduceFull(sumOfString(str));
+  }
+
+  function kuaNumber(year, isMale){
+    let yy = year % 100;
+    let s = reduceFull(digitSum(yy) || yy); // handles yy like 7 already single digit
+    if(yy > 9) s = reduceFull(digitSum(yy));
+    else s = yy;
+    let kua;
+    if(year >= 2000){
+      kua = isMale ? (9 - s) : reduceFull(6 + s);
+      if(isMale && kua === 0) kua = 9;
+    } else {
+      kua = isMale ? (10 - s) : reduceFull(5 + s);
+      if(isMale){ kua = reduceFull(kua); if(kua===0) kua=9; }
+    }
+    if(kua === 5) kua = isMale ? 2 : 8;
+    return kua;
+  }
+  function kuaGroup(k){
+    return [1,3,4,9].includes(k) ? 'East Group' : 'West Group';
+  }
+
+  function loShuDigits(day, month, year, extraNumbers){
+    const str = String(day).padStart(2,'0') + String(month).padStart(2,'0') + String(year);
+    const digits = str.split('').map(Number).filter(d=>d!==0);
+    if(extraNumbers && extraNumbers.length){
+      extraNumbers.forEach(n=>{
+        String(n).split('').forEach(ch=>{
+          const d = Number(ch);
+          if(d!==0) digits.push(d);
+        });
+      });
+    }
+    return digits;
+  }
+  function loShuCounts(digits){
+    const counts = {};
+    for(let i=1;i<=9;i++) counts[i]=0;
+    digits.forEach(d=>counts[d]++);
+    return counts;
+  }
+
+  /* ---------------- i18n ---------------- */
+  const UI = {
+    en: {
+      eyebrow: 'Numerology · Cast a reading',
+      titleHtml: 'Every name<br>reduces to <em>one number</em>.',
+      sub: 'Enter a name and date of birth to generate a full Chaldean numerology reading — core numbers, Lo Shu grid, marriage compatibility, and career fit, built the same way as a traditional printed report.',
+      lblFullName: 'Full name', phFullName: 'As used in daily life',
+      lblDob: 'Date of birth',
+      lblGender: 'Gender <span style="opacity:.6">(for Kua number)</span>',
+      male: 'Male', female: 'Female',
+      lblMobile: 'Mobile number <span style="opacity:.6">(optional)</span>', phMobile: 'e.g. 8595907790',
+      btnGenerate: 'Generate reading',
+      btnReset: 'Cast another reading',
+      btnPdf: 'Download PDF',
+      btnPdfWorking: 'Preparing PDF…',
+      errNameDob: 'Please enter a name and date of birth.',
+      errDate: 'That date of birth looks incomplete.',
+      errGeneric: 'Something went wrong generating the reading: ',
+      meta: (d,date)=>`DOB ${d} · Compiled ${date}`,
+      sectionTitles: {s01:'Core personal numbers', s02:'Lo Shu grid', s03:'Marriage compatibility', s04:'Career & business suitability', s05:'Mobile number check', s06:'Summary of observations'},
+      mulankLbl:'Mulank', mulankGrp:'Root number', mulankBasis:(day)=>'Day of birth: '+day,
+      bhagyankLbl:'Bhagyank', bhagyankGrp:'Destiny number', bhagyankBasis:'Full DOB, digit sum',
+      namankLbl:'Namank', namankGrp:'Name number', namankBasis:(parts)=>'Chaldean: '+parts,
+      kuaLbl:'Kua number', eastGroup:'East Group', westGroup:'West Group', kuaBasis:(gender,year)=>`${gender}, born ${year}`,
+      readingPattern:'Reading the pattern:',
+      alignTriple:(m)=>`A rare triple alignment: Mulank, Bhagyank, and Namank are all ${m} — this intensifies Number ${m}'s traits rather than balancing them with a different influence.`,
+      alignDouble:(r)=>`Two of the three core numbers land on ${r}, giving that number's traits extra weight in the overall profile, while the third number brings a distinct secondary influence.`,
+      alignDistinct:`Mulank, Bhagyank, and Namank are all different numbers — the profile draws on three distinct energies rather than one intensified theme, which traditionally reads as a more balanced, multi-sided character.`,
+      uDayLbl:"Today's Universal Day Number", uYearLbl:(y)=>`Universal Year Number (${y})`,
+      uNote:'The Universal Number reflects collective, seasonal energy for everyone on this date — not personal destiny.',
+      loDigitsLbl:'Digits used (DOB + Mulank + Bhagyank + Kua, zeros removed)', loMissingLbl:'Missing numbers',
+      loSourceNote:(mul,bha,kua)=>`Includes the DOB digits plus Mulank (${mul}), Bhagyank (${bha}), and Kua (${kua}) — the derived core numbers layered into the same grid.`,
+      loNoneMissing:'None — every digit 1–9 is present.',
+      loFixedNote:"The grid is fixed at birth. Traditional remedies (colours, habits, objects) are said to bring a missing number's energy in through a separate channel, not to edit the grid itself.",
+      remedyHeader:'Remedy directions (traditional, general):', remedyMissing:(m,txt)=>`Missing ${m} — ${txt}`,
+      compatIntro:(mul,planet)=>`Based on Mulank ${mul}, ruled by ${planet}. Traditional friendly / unfriendly number relationships:`,
+      thPartner:"Partner's number", thCompat:'Compatibility', thNotes:'Notes',
+      self:'(self)', tagSame:'Same number', tagFriend:'Friendly', tagEnemy:'Traditionally unfriendly', tagNeutral:'Neutral',
+      marriagePattern:(mul,txt)=>`General pattern for Mulank ${mul}: ${txt}`,
+      careerIntro:(mul,planet)=>`Fields traditionally favoured for Mulank ${mul} (${planet}):`,
+      approachCare:'Approach with care:',
+      mobDigitSum:(total,root)=>`Digit sum ${total} → Root number <b>${root}</b>`,
+      mobBreakdown:'Breakdown', mobAssessment:'Assessment',
+      mobTagSame:'Matches Mulank exactly', mobTagFriend:'Good match', mobTagEnemy:'Traditionally a clash', mobTagNeutral:'Neutral',
+      mobDescFriend:"one of this Mulank's traditionally friendly numbers", mobDescEnemy:'traditionally unfriendly toward this Mulank',
+      mobDescSelf:'the same as the Mulank itself', mobDescNeutral:'neutral toward this Mulank',
+      mobRootIs:(root,desc)=>`Root number ${root} is ${desc}.`,
+      mobEcho:(mul,count,plural)=>` The number contains the digit ${mul} ${count} time${plural?'s':''}, echoing the core profile.`,
+      mobMissingTouch:(list)=>` It also contains ${list} — a minor incidental touch toward the Lo Shu grid's missing numbers, though a single occurrence isn't considered a strong remedy on its own.`,
+      sumCore:(mul,bha,nam,kuaTxt)=>`Core numbers: Mulank ${mul}, Bhagyank ${bha}, Namank ${nam}${kuaTxt}.`,
+      sumKua:(kua,g)=>`, Kua ${kua} (${g})`,
+      sumLoShu:(missing,note)=>`Lo Shu Grid missing numbers: ${missing}${note}`,
+      sumLoShuNone:'none — a fully populated grid', sumLoShuNoteHas:' — traditional areas to work on through remedies rather than the grid itself.', sumLoShuNoteNone:'.',
+      sumMarriage:(mul,list)=>`For marriage, numbers ${list} are traditionally the most complementary partners for Mulank ${mul}.`,
+      sumMarriageNone:'none in particular',
+      sumCareer:(fields)=>`For career, ${fields} are traditionally favoured fields for this Mulank.`,
+      sumFooter:'As with any numerology reading, this is a belief-based framework, not scientific fact — a useful lens for self-reflection, not a substitute for personal choice, aptitude testing, or professional guidance in real decisions.'
+    },
+    hi: {
+      eyebrow: 'अंकशास्त्र · एक विवरण तैयार करें',
+      titleHtml: 'हर नाम<br>एक <em>अंक</em> में सिमट जाता है।',
+      sub: 'पूर्ण चाल्डियन अंकशास्त्र विवरण तैयार करने के लिए नाम और जन्म तिथि दर्ज करें — मूल अंक, लो शू ग्रिड, विवाह अनुकूलता और करियर उपयुक्तता, ठीक उसी तरह जैसे पारंपरिक मुद्रित रिपोर्ट में बनाई जाती है।',
+      lblFullName: 'पूरा नाम', phFullName: 'दैनिक जीवन में प्रयुक्त नाम',
+      lblDob: 'जन्म तिथि',
+      lblGender: 'लिंग <span style="opacity:.6">(क्यू अंक हेतु)</span>',
+      male: 'पुरुष', female: 'महिला',
+      lblMobile: 'मोबाइल नंबर <span style="opacity:.6">(वैकल्पिक)</span>', phMobile: 'उदा. 8595907790',
+      btnGenerate: 'विवरण तैयार करें',
+      btnReset: 'एक और विवरण तैयार करें',
+      btnPdf: 'PDF डाउनलोड करें',
+      btnPdfWorking: 'PDF तैयार हो रहा है…',
+      errNameDob: 'कृपया नाम और जन्म तिथि दर्ज करें।',
+      errDate: 'यह जन्म तिथि अधूरी लग रही है।',
+      errGeneric: 'विवरण तैयार करने में समस्या हुई: ',
+      meta: (d,date)=>`जन्म तिथि ${d} · तैयार किया गया ${date}`,
+      sectionTitles: {s01:'मूल व्यक्तिगत अंक', s02:'लो शू ग्रिड', s03:'विवाह अनुकूलता', s04:'करियर एवं व्यवसाय उपयुक्तता', s05:'मोबाइल नंबर जांच', s06:'अवलोकन का सारांश'},
+      mulankLbl:'मूलांक', mulankGrp:'मूल अंक', mulankBasis:(day)=>'जन्म तिथि: '+day,
+      bhagyankLbl:'भाग्यांक', bhagyankGrp:'भाग्य अंक', bhagyankBasis:'पूर्ण जन्मतिथि का अंक योग',
+      namankLbl:'नामांक', namankGrp:'नाम अंक', namankBasis:(parts)=>'चाल्डियन: '+parts,
+      kuaLbl:'क्यू अंक', eastGroup:'पूर्व समूह', westGroup:'पश्चिम समूह', kuaBasis:(gender,year)=>`${gender}, जन्म वर्ष ${year}`,
+      readingPattern:'पैटर्न पढ़ना:',
+      alignTriple:(m)=>`एक दुर्लभ त्रिगुण संरेखण: मूलांक, भाग्यांक और नामांक — तीनों ${m} हैं — यह अंक ${m} के गुणों को किसी भिन्न प्रभाव से संतुलित करने के बजाय और अधिक तीव्र बना देता है।`,
+      alignDouble:(r)=>`तीन में से दो मूल अंक ${r} पर आकर टिकते हैं, जिससे समग्र प्रोफ़ाइल में उस अंक के गुणों को अतिरिक्त भार मिलता है, जबकि तीसरा अंक एक अलग द्वितीयक प्रभाव लाता है।`,
+      alignDistinct:`मूलांक, भाग्यांक और नामांक — तीनों अलग-अलग अंक हैं — यह प्रोफ़ाइल एक ही तीव्र विषय के बजाय तीन भिन्न ऊर्जाओं पर आधारित है, जिसे परंपरागत रूप से एक अधिक संतुलित, बहुआयामी व्यक्तित्व माना जाता है।`,
+      uDayLbl:'आज की सार्वभौमिक दिन संख्या', uYearLbl:(y)=>`सार्वभौमिक वर्ष संख्या (${y})`,
+      uNote:'सार्वभौमिक संख्या सभी के लिए सामूहिक, मौसमी ऊर्जा दर्शाती है — व्यक्तिगत भाग्य को नहीं।',
+      loDigitsLbl:'उपयोग किए गए अंक (जन्मतिथि + मूलांक + भाग्यांक + क्यू अंक, शून्य हटाकर)', loMissingLbl:'अनुपस्थित अंक',
+      loSourceNote:(mul,bha,kua)=>`इसमें जन्मतिथि के अंकों के साथ मूलांक (${mul}), भाग्यांक (${bha}), और क्यू अंक (${kua}) भी शामिल हैं — इन व्युत्पन्न मूल अंकों को उसी ग्रिड में जोड़ा गया है।`,
+      loNoneMissing:'कोई नहीं — 1–9 तक हर अंक मौजूद है।',
+      loFixedNote:'ग्रिड जन्म के समय स्थिर हो जाता है। पारंपरिक उपाय (रंग, आदतें, वस्तुएं) माना जाता है कि किसी अनुपस्थित अंक की ऊर्जा को ग्रिड बदले बिना एक अलग माध्यम से लाते हैं।',
+      remedyHeader:'उपाय दिशा-निर्देश (पारंपरिक, सामान्य):', remedyMissing:(m,txt)=>`अनुपस्थित ${m} — ${txt}`,
+      compatIntro:(mul,planet)=>`मूलांक ${mul} पर आधारित, जिसका स्वामी ${planet} है। पारंपरिक मित्र/शत्रु अंक संबंध:`,
+      thPartner:'साथी का अंक', thCompat:'अनुकूलता', thNotes:'टिप्पणियाँ',
+      self:'(स्वयं)', tagSame:'समान अंक', tagFriend:'मित्रवत', tagEnemy:'परंपरागत रूप से प्रतिकूल', tagNeutral:'तटस्थ',
+      marriagePattern:(mul,txt)=>`मूलांक ${mul} के लिए सामान्य पैटर्न: ${txt}`,
+      careerIntro:(mul,planet)=>`मूलांक ${mul} (${planet}) के लिए परंपरागत रूप से पसंदीदा क्षेत्र:`,
+      approachCare:'सावधानी से आगे बढ़ें:',
+      mobDigitSum:(total,root)=>`अंक योग ${total} → मूल अंक <b>${root}</b>`,
+      mobBreakdown:'विवरण', mobAssessment:'आकलन',
+      mobTagSame:'मूलांक से पूरी तरह मेल खाता है', mobTagFriend:'अच्छा मेल', mobTagEnemy:'परंपरागत रूप से टकराव', mobTagNeutral:'तटस्थ',
+      mobDescFriend:'इस मूलांक के परंपरागत मित्र अंकों में से एक', mobDescEnemy:'इस मूलांक के प्रति परंपरागत रूप से प्रतिकूल',
+      mobDescSelf:'स्वयं मूलांक के समान', mobDescNeutral:'इस मूलांक के प्रति तटस्थ',
+      mobRootIs:(root,desc)=>`मूल अंक ${root} ${desc} है।`,
+      mobEcho:(mul,count)=>` इस संख्या में अंक ${mul}, ${count} बार आता है, जो मूल प्रोफ़ाइल को प्रतिध्वनित करता है।`,
+      mobMissingTouch:(list)=>` इसमें ${list} भी शामिल है — लो शू ग्रिड के अनुपस्थित अंकों की ओर एक मामूली आकस्मिक स्पर्श, हालांकि एक बार आना अपने आप में मजबूत उपाय नहीं माना जाता।`,
+      sumCore:(mul,bha,nam,kuaTxt)=>`मूल अंक: मूलांक ${mul}, भाग्यांक ${bha}, नामांक ${nam}${kuaTxt}।`,
+      sumKua:(kua,g)=>`, क्यू अंक ${kua} (${g})`,
+      sumLoShu:(missing,note)=>`लो शू ग्रिड में अनुपस्थित अंक: ${missing}${note}`,
+      sumLoShuNone:'कोई नहीं — एक पूर्ण रूप से भरा हुआ ग्रिड', sumLoShuNoteHas:' — ग्रिड को बदलने के बजाय उपायों के माध्यम से काम करने वाले पारंपरिक क्षेत्र।', sumLoShuNoteNone:'।',
+      sumMarriage:(mul,list)=>`विवाह के लिए, अंक ${list} मूलांक ${mul} के लिए परंपरागत रूप से सबसे अनुकूल साथी माने जाते हैं।`,
+      sumMarriageNone:'कोई विशेष नहीं',
+      sumCareer:(fields)=>`करियर के लिए, ${fields} इस मूलांक के लिए परंपरागत रूप से पसंदीदा क्षेत्र हैं।`,
+      sumFooter:'किसी भी अंकशास्त्र विवरण की तरह, यह एक विश्वास-आधारित ढांचा है, वैज्ञानिक तथ्य नहीं — आत्म-चिंतन के लिए एक उपयोगी दृष्टिकोण, न कि वास्तविक निर्णयों में व्यक्तिगत पसंद, योग्यता परीक्षण, या पेशेवर मार्गदर्शन का विकल्प।'
+    }
+  };
+
+  const PLANET_I18N = {
+    en: {1:'Sun',2:'Moon',3:'Jupiter',4:'Rahu',5:'Mercury',6:'Venus',7:'Ketu',8:'Saturn',9:'Mars'},
+    hi: {1:'सूर्य',2:'चंद्रमा',3:'बृहस्पति',4:'राहु',5:'बुध',6:'शुक्र',7:'केतु',8:'शनि',9:'मंगल'}
+  };
+
+  const CAREER_I18N = {
+    en: null, // filled below from existing CAREER (English original)
+    hi: {
+      1:{fields:[['नेतृत्व एवं उद्यमिता','सूर्य द्वारा शासित 1 अंक वाले लोग स्वाभाविक रूप से नई शुरुआत करने और नेतृत्व संभालने की ओर आकर्षित होते हैं'],['सरकारी एवं सार्वजनिक पद','यह अंक की स्वाभाविक सत्ता और निर्णायकता के अनुकूल है'],['प्रबंधन एवं कार्यकारी भूमिकाएं','सामूहिक सहमति के बजाय स्वतंत्र निर्णय लेने को पुरस्कृत करता है'],['बिक्री एवं व्यक्तिगत ब्रांडिंग','आत्मविश्वास और दृश्यता इस अंक के पक्ष में काम करती है']], avoid:'ऐसी भूमिकाएं जिनमें लगातार दूसरों के अधीन रहना पड़े या लंबे समय तक स्वायत्तता न मिले — मूलांक 1 बिना नेतृत्व के अवसर के ठहराव महसूस करता है।'},
+      2:{fields:[['परामर्श एवं मनोविज्ञान','चंद्रमा द्वारा शासित सहज बुद्धि और भावनात्मक संवेदनशीलता लोगों को समझने में मदद करती है'],['आतिथ्य एवं कूटनीति','सहयोग और संबंधों को सहज बनाने में स्वाभाविक सहजता'],['एचआर एवं पीपल ऑपरेशंस','सहानुभूति के साथ दूसरों की जरूरतों पर ध्यान'],['कला एवं डिज़ाइन','भावनात्मक गहराई रचनात्मक अभिव्यक्ति में अच्छी तरह ढल जाती है']], avoid:'अत्यधिक टकराव वाले, प्रतिकूल वातावरण — मूलांक 2 लगातार टकराव से ऊर्जावान होने के बजाय थक जाता है।'},
+      3:{fields:[['शिक्षण एवं मार्गदर्शन','बृहस्पति की विस्तृत बुद्धि ज्ञान बांटने के अनुकूल है'],['कानून एवं सार्वजनिक भाषण','आत्मविश्वासी संवाद और सिद्धांतों की भावना'],['प्रकाशन एवं लेखन','स्वाभाविक कहानी कहने की कला और व्यापक दृष्टिकोण'],['वित्त एवं सलाहकारी कार्य','बृहस्पति का संबंध विकास और अच्छे निर्णय से है']], avoid:'संकीर्ण, दोहराव वाले कार्य जिनमें अभिव्यक्ति की गुंजाइश न हो — मूलांक 3 को अपनी विस्तृत ऊर्जा के लिए एक आउटलेट चाहिए।'},
+      4:{fields:[['प्रौद्योगिकी एवं इंजीनियरिंग','राहु की अपरंपरागत प्रेरणा नई प्रणालियां बनाने के अनुकूल है'],['रियल एस्टेट एवं विदेशी व्यापार','पारंपरिक ढांचों से बाहर काम करने में सहजता'],['स्टार्टअप एवं व्यवधान-आधारित कार्य','परंपरा तोड़ने की ओर स्वाभाविक झुकाव'],['उभरते क्षेत्रों में अनुसंधान','बेचैनी नए के प्रति वास्तविक भूख में बदल जाती है']], avoid:'कठोर, धीमी गति की नौकरशाही — मूलांक 4 परंपरा और पदानुक्रम में घुटन महसूस करता है।'},
+      5:{fields:[['मीडिया, पीआर एवं संचार','बुध का शब्दों और त्वरित सोच का उपहार'],['बिक्री एवं विपणन','अनुकूलनशीलता और सहज प्रभावशीलता'],['यात्रा, रसद एवं व्यापार','बेचैनी निरंतर, विविध गतिविधि में बदल जाती है'],['लेखन एवं पत्रकारिता','एक संकीर्ण क्षेत्र के बजाय कई विषयों में बहुमुखी प्रतिभा']], avoid:'स्थिर, एकल-कार्य वाली भूमिकाएं जहां विविधता न हो — मूलांक 5 बदलाव और गति के बिना प्रेरणा खो देता है।'},
+      6:{fields:[['डिज़ाइन एवं कला','शुक्र द्वारा शासित सौंदर्यबोध और सुंदरता का प्रेम'],['आतिथ्य एवं मनोरंजन','दूसरों के लिए सुखद, सामंजस्यपूर्ण अनुभव बनाने में सहजता'],['फैशन एवं लाइफस्टाइल ब्रांड','शैली और प्रस्तुति की स्वाभाविक समझ'],['संबंध-केंद्रित व्यवसाय','गर्मजोशी मजबूत ग्राहक एवं साझेदार संबंधों में बदल जाती है']], avoid:'कठोर, विशुद्ध रूप से लेन-देन वाले वातावरण जहां सौंदर्य या संबंध-निर्माण की गुंजाइश न हो।'},
+      7:{fields:[['अनुसंधान एवं विज्ञान','नई चीजें खोजने में स्वाभाविक जिज्ञासा और गहरी विश्लेषणात्मक रुचि'],['डेटा विश्लेषण एवं तकनीकी अनुसंधान','गहराई, पैटर्न-खोज और स्वतंत्र समस्या-समाधान के अनुकूल'],['ज्योतिष, अंकशास्त्र एवं आध्यात्मिक विज्ञान','केतु की आत्मनिरीक्षणात्मक, रहस्यमय प्रवृत्ति से सीधा जुड़ाव'],['शिक्षा जगत एवं विशेषज्ञ शिक्षण','व्यापक सामाजिक प्रदर्शन के बजाय ज्ञान की गहराई को पुरस्कृत करता है'],['लेखन, दर्शनशास्त्र एवं मनोविज्ञान','चिंतनशील, अंतर्मुखी विचार के अनुकूल'],['परामर्श एवं विशेषज्ञ सलाहकारी भूमिकाएं','नियमित टीम प्रबंधन के बजाय स्वतंत्र, विशेषज्ञ-आधारित कार्य']], avoid:'उच्च-दबाव वाली बिक्री, लगातार सार्वजनिक भूमिकाएं, या निरंतर सामाजिक प्रदर्शन की मांग करने वाला वातावरण — मूलांक 7 एकांत से ऊर्जा पाता है और इनसे थकान महसूस कर सकता है।'},
+      8:{fields:[['कानून, प्रशासन एवं अनुपालन','शनि का अनुशासन संरचना और दीर्घकालिक जिम्मेदारी के अनुकूल है'],['वित्त एवं रियल एस्टेट','धैर्य और लंबी समय-सीमा स्वाभाविक रूप से फिट बैठते हैं'],['कॉर्पोरेट नेतृत्व','दिखावटी दृश्यता के बजाय स्थिर, व्यवस्थित सत्ता'],['संचालन एवं सिस्टम प्रबंधन','अनुशासन, संरचना और निष्ठा को पुरस्कृत करता है']], avoid:'अराजक, तेजी से बदलते वातावरण जहां स्पष्ट संरचना न हो — मूलांक 8 को अपने सर्वश्रेष्ठ प्रदर्शन के लिए व्यवस्था चाहिए।'},
+      9:{fields:[['खेल एवं प्रतिस्पर्धी क्षेत्र','मंगल द्वारा शासित प्रेरणा और शारीरिक साहस'],['सेना, रक्षा एवं आपातकालीन सेवाएं','दबाव में निर्णायक कार्रवाई के अनुकूल'],['सर्जरी एवं उच्च-जोखिम तकनीकी कार्य','सटीकता के साथ साहस'],['सक्रियता एवं मिशन-आधारित कार्य','मंगल की ऊर्जा को किसी सार्थक उद्देश्य की ओर मोड़ना']], avoid:'निष्क्रिय, धीमी गति वाली भूमिकाएं जिनमें कोई स्पष्ट चुनौती न हो — मूलांक 9 को प्रेरणा और आगे बढ़ने की भावना चाहिए।'}
+    }
+  };
+
+  const MARRIAGE_PATTERN_I18N = {
+    en: null,
+    hi: {
+      1:'स्वतंत्र और स्पष्टवादी, ऐसे साथी को पसंद करते हैं जो उनके नेतृत्व की आवश्यकता का सम्मान करे और इससे असुरक्षित महसूस न करे।',
+      2:'भावनात्मक रूप से सजग और सहयोगी, सामंजस्य को महत्व देते हैं और साथी की ओर से टकराव या ठंडेपन के प्रति संवेदनशील हो सकते हैं।',
+      3:'गर्मजोशी भरे, अभिव्यंजक और आशावादी, ऐसे साथी की ओर आकर्षित होते हैं जो हास्यबोध और विकास की गुंजाइश साझा करे।',
+      4:'अपरंपरागत और स्वतंत्र विचारों वाले, ऐसे साथी की ओर आकर्षित होते हैं जिसे चीजों का एक तय ढांचे में चलना जरूरी न लगे।',
+      5:'अनुकूलनशील और स्वतंत्रता-प्रिय, ऐसे साथी की जरूरत होती है जो बदलाव और कुछ व्यक्तिगत स्थान के साथ सहज हो।',
+      6:'स्नेही और संबंध-केंद्रित, सुंदरता, आराम और वास्तविक प्रशंसा को महत्व देते हैं।',
+      7:'एक बार प्रतिबद्ध होने पर वफादार, सतही आकर्षण से ज्यादा भावनात्मक गहराई को महत्व देते हैं, अक्सर भावनाएं व्यक्त करने में संकोची होते हैं, और साथी के प्रति निश्चिंत होने के बाद अक्सर जीवन में देर से विवाह करते हैं।',
+      8:'स्थिर और जिम्मेदारी-प्रेरित, ऐसे साथी की तलाश करते हैं जो प्रतिबद्धताओं को गंभीरता से ले और दीर्घकालिक सोच रखे।',
+      9:'जोशीले और सुरक्षात्मक, ऐसे साथी की ओर आकर्षित होते हैं जो उनकी तीव्रता और उद्देश्य की भावना से मेल खा सके।'
+    }
+  };
+
+  const REMEDY_I18N = {
+    en: null,
+    hi: {
+      1:'सूर्य — छोटी नेतृत्व आदतें विकसित करें, रविवार को लाल या मरून रंग पहनें।',
+      2:'चंद्रमा — भावनात्मक संतुलन को प्राथमिकता दें, सोमवार को सफेद या चांदी रंग पहनें, पोषण देने वाले रिश्तों के करीब रहें।',
+      3:'बृहस्पति — बड़ों और गुरुओं का सम्मान करें, गुरुवार को पीला रंग पहनें।',
+      4:'राहु — शॉर्टकट के बजाय धैर्यपूर्ण, स्थिर अभ्यासों को प्राथमिकता दें।',
+      5:'बुध — सोच-समझकर संवाद का अभ्यास करें (डायरी लेखन, बातचीत), बुधवार को हरा रंग पहनें।',
+      6:'शुक्र — सुनहरा रंग पहनें, घर में ताजे फूल रखें।',
+      7:'केतु — नियमित ध्यान या चिंतन अभ्यास विकसित करें, अत्यधिक अलगाव से बचें।',
+      8:'शनि — अनुशासन और धैर्य का अभ्यास करें, शनिवार को गहरे रंग पहनें, जरूरतमंदों को दान करें।',
+      9:'मंगल — नियमित शारीरिक गतिविधि के माध्यम से ऊर्जा को दिशा दें, मंगलवार को लाल रंग पहनें।'
+    }
+  };
+
+  const REL_NOTE_I18N = {
+    en: {
+      friend: (p1,p2)=>`${p1} and ${p2} share complementary energy — a natural, easy-going pull that supports mutual growth.`,
+      enemy: (p1,p2)=>`${p1} and ${p2} are classically opposed forces, so this pairing traditionally takes more patience and conscious effort to harmonise.`,
+      neutral: (p1,p2)=>`${p1} and ${p2} coexist without a strong pull either way — traditionally, day-to-day compatibility here comes down to other life factors.`,
+      self: (p1)=>`Two ${p1} numbers understand each other's inner world quickly, but a shared blind spot can also be doubled rather than balanced.`
+    },
+    hi: {
+      friend: (p1,p2)=>`${p1} और ${p2} पूरक ऊर्जा साझा करते हैं — एक स्वाभाविक, सहज खिंचाव जो आपसी विकास में सहयोग करता है।`,
+      enemy: (p1,p2)=>`${p1} और ${p2} परंपरागत रूप से विपरीत शक्तियाँ हैं, इसलिए इस जोड़ी को सामंजस्य बिठाने के लिए आमतौर पर अधिक धैर्य और सचेत प्रयास की आवश्यकता होती है।`,
+      neutral: (p1,p2)=>`${p1} और ${p2} बिना किसी विशेष खिंचाव के सहअस्तित्व में रहते हैं — परंपरागत रूप से यहाँ दैनिक अनुकूलता अन्य जीवन कारकों पर निर्भर करती है।`,
+      self: (p1)=>`दो ${p1} अंक एक-दूसरे की आंतरिक दुनिया को जल्दी समझते हैं, लेकिन एक साझा कमजोर बिंदु संतुलित होने के बजाय दोगुना भी हो सकता है।`
+    }
+  };
+
+  const PLANET = {1:'Sun',2:'Moon',3:'Jupiter',4:'Rahu',5:'Mercury',6:'Venus',7:'Ketu',8:'Saturn',9:'Mars'};
+
+  // symmetric friend/enemy/neutral table (see design notes)
+  const REL = {
+    '1-2':'friend','1-3':'friend','1-4':'neutral','1-5':'neutral','1-6':'enemy','1-7':'friend','1-8':'enemy','1-9':'friend',
+    '2-3':'neutral','2-4':'enemy','2-5':'friend','2-6':'enemy','2-7':'friend','2-8':'neutral','2-9':'neutral',
+    '3-4':'neutral','3-5':'neutral','3-6':'enemy','3-7':'enemy','3-8':'neutral','3-9':'friend',
+    '4-5':'friend','4-6':'friend','4-7':'friend','4-8':'friend','4-9':'enemy',
+    '5-6':'friend','5-7':'friend','5-8':'neutral','5-9':'enemy',
+    '6-7':'enemy','6-8':'friend','6-9':'neutral',
+    '7-8':'enemy','7-9':'enemy',
+    '8-9':'neutral'
+  };
+  function relation(a,b){
+    if(a===b) return 'self';
+    const key = a<b ? (a+'-'+b) : (b+'-'+a);
+    return REL[key];
+  }
+  const REL_NOTE = {
+    friend: (p1,p2)=>`${p1} and ${p2} share complementary energy — a natural, easy-going pull that supports mutual growth.`,
+    enemy: (p1,p2)=>`${p1} and ${p2} are classically opposed forces, so this pairing traditionally takes more patience and conscious effort to harmonise.`,
+    neutral: (p1,p2)=>`${p1} and ${p2} coexist without a strong pull either way — traditionally, day-to-day compatibility here comes down to other life factors.`,
+    self: (p1)=>`Two ${p1} numbers understand each other's inner world quickly, but a shared blind spot can also be doubled rather than balanced.`
+  };
+
+  const CAREER = {
+    1:{fields:[['Leadership & entrepreneurship','Sun-ruled 1s are traditionally drawn to starting things and taking charge'],['Government & public office','Suits the natural authority and decisiveness of the number'],['Management & executive roles','Rewards independent decision-making over group consensus'],['Sales & personal branding','Confidence and visibility work in this number’s favour']], avoid:'roles that require constant deference to others or long stretches with no autonomy — Mulank 1 tends to stagnate without room to lead.'},
+    2:{fields:[['Counselling & psychology','Moon-ruled intuition and emotional sensitivity suit reading people well'],['Hospitality & diplomacy','Natural comfort with cooperation and smoothing relationships'],['HR & people operations','Empathy paired with attentiveness to others’ needs'],['Arts & design','Emotional depth translates well into creative expression']], avoid:'high-conflict, adversarial environments — Mulank 2 tends to be drained by constant confrontation rather than energised by it.'},
+    3:{fields:[['Teaching & mentorship','Jupiter’s expansive wisdom suits passing on knowledge'],['Law & public speaking','Confident communication and a sense of principle'],['Publishing & writing','Natural storytelling and broad perspective'],['Finance & advisory','Jupiter’s association with growth and good judgement']], avoid:'narrow, repetitive tasks with no room for expression — Mulank 3 needs an outlet for its expansive energy.'},
+    4:{fields:[['Technology & engineering','Rahu’s unconventional drive suits building new systems'],['Real estate & foreign trade','Comfort operating outside traditional structures'],['Startups & disruption-led work','Naturally drawn to breaking convention rather than following it'],['Research into emerging fields','Restlessness translates into genuine appetite for the new']], avoid:'rigid, slow-moving bureaucracies — Mulank 4 tends to feel boxed in by convention and hierarchy.'},
+    5:{fields:[['Media, PR & communication','Mercury’s gift for words and quick thinking'],['Sales & marketing','Adaptability and persuasive ease'],['Travel, logistics & trade','Restlessness turned into constant, varied movement'],['Writing & journalism','Versatility across many subjects rather than one narrow lane']], avoid:'static, single-task roles with no variety — Mulank 5 tends to lose motivation without change and movement.'},
+    6:{fields:[['Design & the arts','Venus-ruled aesthetic sense and love of beauty'],['Hospitality & entertainment','Comfort creating pleasant, harmonious experiences for others'],['Fashion & lifestyle brands','A natural eye for style and presentation'],['Relationship-centred business','Warmth translates into strong client and partner relationships']], avoid:'harsh, purely transactional environments with no room for aesthetics or relationship-building.'},
+    7:{fields:[['Research & science','Natural curiosity and deep analytical interest in discovering new things'],['Data analysis & technology R&D','Suits depth, pattern-finding, and independent problem-solving'],['Astrology, numerology & spiritual sciences','Direct alignment with Ketu’s introspective, mystical inclination'],['Academia & specialist teaching','Rewards depth of knowledge over broad social performance'],['Writing, philosophy & psychology','Suits reflective, inward-looking thought'],['Consulting & specialist advisory roles','Independent, expert-driven work over routine team management']], avoid:'high-pressure sales, constant public-facing roles, or environments demanding nonstop social performance — Mulank 7 tends to recharge through solitude and can feel drained rather than energised by these.'},
+    8:{fields:[['Law, administration & compliance','Saturn’s discipline suits structure and long-term responsibility'],['Finance & real estate','Patience and a long time-horizon fit naturally'],['Corporate leadership','Steady, methodical authority rather than flashy visibility'],['Operations & systems management','Rewards discipline, structure and follow-through']], avoid:'chaotic, fast-changing environments with no clear structure — Mulank 8 tends to need order to perform at its best.'},
+    9:{fields:[['Sports & competitive fields','Mars-ruled drive and physical courage'],['Military, defence & emergency services','Suits decisive action under pressure'],['Surgery & high-stakes technical work','Precision paired with nerve'],['Activism & mission-led work','Mars’s energy channelled into a cause worth fighting for']], avoid:'passive, slow-paced roles with no clear challenge — Mulank 9 tends to need a sense of drive and forward motion.'}
+  };
+
+  const MARRIAGE_PATTERN = {
+    1:'independent and direct, prefers a partner who respects their need to lead without feeling threatened by it.',
+    2:'emotionally attuned and cooperative, values harmony and can be sensitive to conflict or coldness from a partner.',
+    3:'warm, expressive, and optimistic, drawn to partners who share a sense of humour and room to grow.',
+    4:'unconventional and independent-minded, drawn to a partner who doesn’t need things to follow a fixed script.',
+    5:'adaptable and freedom-loving, needs a partner comfortable with change and some degree of personal space.',
+    6:'affectionate and relationship-focused, values beauty, comfort, and being genuinely appreciated.',
+    7:'loyal once committed, values emotional depth over surface attraction, often reserved in expressing feelings, and may marry later in life after being certain of a partner.',
+    8:'steady and responsibility-driven, looks for a partner who takes commitments seriously and plays a long game.',
+    9:'passionate and protective, drawn to a partner who can match their intensity and sense of purpose.'
+  };
+
+  const REMEDY = {
+    1:'Sun — build small leadership habits, wear red or maroon on Sundays.',
+    2:'Moon — prioritise emotional balance, wear white or silver on Mondays, stay close to nurturing relationships.',
+    3:'Jupiter — respect elders and teachers, wear yellow on Thursdays.',
+    4:'Rahu — favour grounding, patient practices over shortcuts.',
+    5:'Mercury — practice deliberate communication (journaling, conversation), wear green on Wednesdays.',
+    6:'Venus — wear gold, keep fresh flowers at home.',
+    7:'Ketu — build a regular meditation or reflection practice, guard against over-isolating.',
+    8:'Saturn — discipline and patience practices, wear dark colours on Saturdays, donate to those in need.',
+    9:'Mars — channel energy through regular physical activity, wear red on Tuesdays.'
+  };
+
+  // wire up the English variants of the i18n lookup tables now that the
+  // original English objects above are defined
+  CAREER_I18N.en = CAREER;
+  MARRIAGE_PATTERN_I18N.en = MARRIAGE_PATTERN;
+  REMEDY_I18N.en = REMEDY;
+
+  /* ---------------- state ---------------- */
+  let isMale = true;
+  let currentLang = 'en';
+  let lastInput = null;
+
+  document.querySelectorAll('#castForm .gender-toggle button').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      document.querySelectorAll('#castForm .gender-toggle button').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      isMale = btn.dataset.g === 'male';
+    });
+  });
+
+  function applyStaticLanguage(lang){
+    const t = UI[lang];
+    document.getElementById('txtEyebrow').textContent = t.eyebrow;
+    document.getElementById('txtTitle').innerHTML = t.titleHtml;
+    document.getElementById('txtSub').textContent = t.sub;
+    document.getElementById('lblFullName').textContent = t.lblFullName;
+    document.getElementById('fullName').placeholder = t.phFullName;
+    document.getElementById('lblDob').textContent = t.lblDob;
+    document.getElementById('lblGender').innerHTML = t.lblGender;
+    document.getElementById('btnMale').textContent = t.male;
+    document.getElementById('btnFemale').textContent = t.female;
+    document.getElementById('lblMobile').innerHTML = t.lblMobile;
+    document.getElementById('mobile').placeholder = t.phMobile;
+    document.getElementById('btnGenerate').textContent = t.btnGenerate;
+    document.documentElement.lang = lang === 'hi' ? 'hi' : 'en';
+  }
+
+  document.getElementById('langToggle').querySelectorAll('button').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      document.getElementById('langToggle').querySelectorAll('button').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      currentLang = btn.dataset.lang;
+      applyStaticLanguage(currentLang);
+      if(lastInput){
+        renderReport(lastInput);
+      }
+    });
+  });
+
+  function escapeHtml(str){
+    return str.replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  }
+
+  document.getElementById('castForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    const errEl = document.getElementById('errMsg');
+    errEl.style.display='none';
+    const t = UI[currentLang];
+
+    try {
+      const name = document.getElementById('fullName').value.trim();
+      const dobVal = document.getElementById('dob').value;
+      const mobile = document.getElementById('mobile').value.trim();
+
+      if(!name || !dobVal){
+        errEl.textContent = t.errNameDob;
+        errEl.style.display='block';
+        return;
+      }
+      const [year, month, day] = dobVal.split('-').map(Number);
+      if(!year || !month || !day){
+        errEl.textContent = t.errDate;
+        errEl.style.display='block';
+        return;
+      }
+
+      lastInput = {name, day, month, year, mobile, isMale};
+      renderReport(lastInput);
+    } catch(err) {
+      errEl.textContent = t.errGeneric + (err && err.message ? err.message : err);
+      errEl.style.display='block';
+      console.error(err);
+    }
+  });
+
+  function renderReport(input){
+    const {name, day, month, year, mobile, isMale: isMaleInput} = input;
+    const lang = currentLang;
+    const t = UI[lang];
+    const PLANET_L = PLANET_I18N[lang];
+    const CAREER_L = CAREER_I18N[lang];
+    const MARRIAGE_PATTERN_L = MARRIAGE_PATTERN_I18N[lang];
+    const REMEDY_L = REMEDY_I18N[lang];
+    const REL_NOTE_L = REL_NOTE_I18N[lang];
+
+    const mul = mulank(day);
+    const bha = bhagyank(day, month, year);
+    const nb = namankBreakdown(name);
+    const nam = nb.reduced;
+    const kua = kuaNumber(year, isMaleInput);
+    const kGroup = kuaGroup(kua) === 'East Group' ? t.eastGroup : t.westGroup;
+
+    const loDigits = loShuDigits(day, month, year, [mul, bha, kua]);
+    const loCounts = loShuCounts(loDigits);
+    const missing = [1,2,3,4,5,6,7,8,9].filter(n=>loCounts[n]===0);
+    const present = [1,2,3,4,5,6,7,8,9].filter(n=>loCounts[n]>0);
+
+    // alignment note
+    const trio = [mul,bha,nam];
+    const uniq = new Set(trio);
+    let alignNote = '';
+    if(uniq.size===1){
+      alignNote = t.alignTriple(mul);
+    } else if(uniq.size===2){
+      const repeated = trio.find((v,i)=>trio.indexOf(v)!==i);
+      alignNote = t.alignDouble(repeated);
+    } else {
+      alignNote = t.alignDistinct;
+    }
+
+    // today's universal numbers
+    const today = new Date();
+    const uDay = reduceFull(sumOfString(String(today.getDate()).padStart(2,'0') + String(today.getMonth()+1).padStart(2,'0') + String(today.getFullYear())));
+    const uYear = reduceFull(digitSum(today.getFullYear()));
+
+    /* --- Core numbers --- */
+    let html = '';
+    const dobStr = String(day).padStart(2,'0')+'/'+String(month).padStart(2,'0')+'/'+year;
+    const compiledStr = today.toLocaleDateString(lang==='hi' ? 'hi-IN' : 'en-GB', {day:'2-digit', month:'long', year:'numeric'});
+    html += `<div class="report-head">
+      <div class="name display">${escapeHtml(name)}</div>
+      <div class="meta">${t.meta(dobStr, compiledStr)}</div>
+    </div>`;
+
+    html += section('01', t.sectionTitles.s01, `
+      <div class="core-grid">
+        ${coreCard(mul, t.mulankLbl, t.mulankGrp, t.mulankBasis(day))}
+        ${coreCard(bha, t.bhagyankLbl, t.bhagyankGrp, t.bhagyankBasis)}
+        ${coreCard(nam, t.namankLbl, t.namankGrp, t.namankBasis(nb.parts.map(p=>`${p.word} (${p.sum})`).join(' + ')))}
+        ${coreCard(kua, t.kuaLbl, kGroup, t.kuaBasis(isMaleInput?t.male:t.female, year))}
+      </div>
+      <div class="callout"><strong>${t.readingPattern}</strong> ${alignNote}</div>
+    `);
+
+    html += `<div class="info-strip">
+      <span><b>${t.uDayLbl}</b> ${uDay}</span>
+      <span><b>${t.uYearLbl(today.getFullYear())}</b> ${uYear}</span>
+      <span style="flex-basis:100%; color:#65607A;">${t.uNote}</span>
+    </div>`;
+
+    /* --- Lo Shu grid --- */
+    const positions = [4,9,2,3,5,7,8,1,6];
+    let gridCells = positions.map(n=>{
+      const has = loCounts[n]>0;
+      return `<div class="loshu-cell ${has?'present':''}">
+        <div class="digit">${n}</div>
+        ${has && loCounts[n]>1 ? `<div class="count">×${loCounts[n]}</div>` : ''}
+      </div>`;
+    }).join('');
+
+    html += section('02', t.sectionTitles.s02, `
+      <div class="loshu-wrap">
+        <div class="loshu-grid">${gridCells}</div>
+        <div class="loshu-side">
+          <div class="row">
+            <div class="k">${t.loDigitsLbl}</div>
+            <div class="mono" style="font-size:14px;">${loDigits.join(', ')}</div>
+            <div style="font-size:12.5px; color:#65607A; margin-top:6px;">${t.loSourceNote(mul, bha, kua)}</div>
+          </div>
+          <div class="row">
+            <div class="k">${t.loMissingLbl}</div>
+            <div class="missing-list">${missing.length ? missing.map(m=>`<span class="missing-chip">${m}</span>`).join('') : `<span style="color:#65607A;font-size:13px;">${t.loNoneMissing}</span>`}</div>
+          </div>
+          <div class="row" style="font-size:13px; color:#65607A;">
+            ${t.loFixedNote}
+          </div>
+        </div>
+      </div>
+      ${missing.length ? `<div class="callout" style="margin-top:20px;"><strong>${t.remedyHeader}</strong><br>${missing.map(m=>t.remedyMissing(m, REMEDY_L[m])).join('<br>')}</div>` : ''}
+    `);
+
+    /* --- Marriage compatibility --- */
+    let compatRows = '';
+    for(let n=1;n<=9;n++){
+      const rel = relation(mul, n);
+      const p1 = PLANET_L[mul], p2 = PLANET_L[n];
+      const note = rel==='self' ? REL_NOTE_L.self(p1) : REL_NOTE_L[rel](p1,p2);
+      const tagClass = rel==='self' ? 'neutral' : rel;
+      const tagLabel = rel==='self' ? t.tagSame : (rel==='friend' ? t.tagFriend : rel==='enemy' ? t.tagEnemy : t.tagNeutral);
+      compatRows += `<tr>
+        <td class="mono">${n}${n===mul?` <span style="color:#65607A;">${t.self}</span>`:''}</td>
+        <td><span class="tag ${tagClass}">${tagLabel}</span></td>
+        <td>${note}</td>
+      </tr>`;
+    }
+    html += section('03', t.sectionTitles.s03, `
+      <p style="color:var(--ink-dim); font-size:14.5px; margin-top:-6px;">${t.compatIntro(mul, PLANET_L[mul])}</p>
+      <table class="data">
+        <thead><tr><th>${t.thPartner}</th><th>${t.thCompat}</th><th>${t.thNotes}</th></tr></thead>
+        <tbody>${compatRows}</tbody>
+      </table>
+      <div class="callout" style="margin-top:18px;">${t.marriagePattern(mul, MARRIAGE_PATTERN_L[mul])}</div>
+    `);
+
+    /* --- Career --- */
+    const car = CAREER_L[mul];
+    html += section('04', t.sectionTitles.s04, `
+      <p style="color:var(--ink-dim); font-size:14.5px; margin-top:-6px;">${t.careerIntro(mul, PLANET_L[mul])}</p>
+      <div class="career-grid">
+        ${car.fields.map(([f,w])=>`<div class="career-card"><div class="field-name">${f}</div><div class="why">${w}</div></div>`).join('')}
+      </div>
+      <div class="avoid-box"><strong>${t.approachCare}</strong> ${car.avoid}</div>
+    `);
+
+    /* --- Mobile number check --- */
+    if(mobile){
+      const digits = mobile.replace(/[^0-9]/g,'');
+      if(digits.length){
+        const total = sumOfString(digits);
+        const root = reduceFull(total);
+        const freq = {};
+        digits.split('').forEach(d=>{ freq[d]=(freq[d]||0)+1; });
+        const freqStr = Object.keys(freq).sort().map(d=>`${d} (×${freq[d]})`).join(', ');
+        const mobRel = relation(mul, root);
+        const mobTagClass = mobRel==='self' ? 'friend' : mobRel;
+        const mobLabel = mobRel==='self' ? t.mobTagSame : (mobRel==='friend' ? t.mobTagFriend : mobRel==='enemy' ? t.mobTagEnemy : t.mobTagNeutral);
+        const mulankDigitCount = (freq[String(mul)]||0);
+        const touchesMissing = missing.filter(m => digits.includes(String(m)));
+        const mobDesc = mobRel==='friend' ? t.mobDescFriend : mobRel==='enemy' ? t.mobDescEnemy : mobRel==='self' ? t.mobDescSelf : t.mobDescNeutral;
+
+        html += section('05', t.sectionTitles.s05, `
+          <table class="data">
+            <tbody>
+              <tr><td class="mono" style="width:1%; white-space:nowrap;">${digits}</td><td>${t.mobDigitSum(total, root)}</td></tr>
+              <tr><td class="mono" style="width:1%; white-space:nowrap;">${t.mobBreakdown}</td><td class="mono" style="font-size:13px;">${freqStr}</td></tr>
+              <tr><td class="mono" style="width:1%; white-space:nowrap;">${t.mobAssessment}</td><td><span class="tag ${mobTagClass}">${mobLabel}</span></td></tr>
+            </tbody>
+          </table>
+          <div class="callout" style="margin-top:16px;">
+            ${t.mobRootIs(root, mobDesc)}
+            ${mulankDigitCount ? t.mobEcho(mul, mulankDigitCount, mulankDigitCount>1) : ''}
+            ${touchesMissing.length ? t.mobMissingTouch(touchesMissing.join(', ')) : ''}
+          </div>
+        `);
+      }
+    }
+
+    /* --- Summary --- */
+    const summaryIdx = mobile && mobile.replace(/[^0-9]/g,'').length ? '06' : '05';
+    const friendlyList = [1,2,3,4,5,6,7,8,9].filter(n=>relation(mul,n)==='friend').join(', ') || t.sumMarriageNone;
+    const careerFieldsList = CAREER_L[mul].fields.slice(0,3).map(f=>f[0].toLowerCase()).join(', ');
+    html += section(summaryIdx, t.sectionTitles.s06, `
+      <ul class="summary-list">
+        <li>${t.sumCore(mul, bha, nam, kua ? t.sumKua(kua, kGroup) : '')}</li>
+        <li>${alignNote}</li>
+        <li>${t.sumLoShu(missing.length ? missing.join(', ') : t.sumLoShuNone, missing.length ? t.sumLoShuNoteHas : t.sumLoShuNoteNone)}</li>
+        <li>${t.sumMarriage(mul, friendlyList)}</li>
+        <li>${t.sumCareer(careerFieldsList)}</li>
+        <li>${t.sumFooter}</li>
+      </ul>
+    `);
+
+    document.getElementById('report').innerHTML = `<div id="reportBody">${html}</div>
+      <div class="report-actions" style="display:flex; gap:12px; flex-wrap:wrap; margin-top:28px;">
+        <button class="reset-btn" id="pdfBtn" type="button" style="margin-top:0;">${t.btnPdf}</button>
+        <button class="reset-btn" id="resetBtn" type="button" style="margin-top:0;">${t.btnReset}</button>
+      </div>`;
+    document.getElementById('report').classList.add('visible');
+    document.getElementById('resetBtn').addEventListener('click', ()=>{
+      document.getElementById('report').classList.remove('visible');
+      document.getElementById('report').innerHTML = '';
+      document.getElementById('castForm').reset();
+      document.querySelectorAll('#castForm .gender-toggle button').forEach(b=>b.classList.remove('active'));
+      document.querySelector('#castForm .gender-toggle button[data-g="male"]').classList.add('active');
+      isMale = true;
+      lastInput = null;
+      applyStaticLanguage(currentLang);
+      window.scrollTo({top:0, behavior:'smooth'});
+    });
+    document.getElementById('pdfBtn').addEventListener('click', ()=>{
+      downloadReportPdf(name, t);
+    });
+    document.getElementById('report').scrollIntoView({behavior:'smooth', block:'start'});
+  }
+
+  function downloadReportPdf(name, t){
+    const pdfBtn = document.getElementById('pdfBtn');
+    const reportBody = document.getElementById('reportBody');
+    if(!reportBody || typeof html2pdf === 'undefined') return;
+
+    const originalLabel = pdfBtn.textContent;
+    pdfBtn.disabled = true;
+    pdfBtn.textContent = t.btnPdfWorking;
+
+    // Build an isolated, print-friendly copy so the on-screen report/buttons are untouched
+    const clone = reportBody.cloneNode(true);
+    const wrapper = document.createElement('div');
+    wrapper.style.background = '#FFFFFF';
+    wrapper.style.padding = '28px';
+    wrapper.style.maxWidth = '820px';
+    wrapper.appendChild(clone);
+    document.body.appendChild(wrapper);
+
+    const safeName = (name || 'numerology-report').trim().replace(/[^a-zA-Z0-9\u0900-\u097F]+/g, '_');
+
+    const opt = {
+      margin: 10,
+      filename: `${safeName}.pdf`,
+      image: { type: 'jpeg', quality: 0.98 },
+      html2canvas: { scale: 2, useCORS: true, backgroundColor: '#FFFFFF' },
+      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+      pagebreak: { mode: ['css', 'legacy'], avoid: ['.section', '.core-card', '.career-card'] }
+    };
+
+    html2pdf().set(opt).from(wrapper).save().then(()=>{
+      document.body.removeChild(wrapper);
+      pdfBtn.disabled = false;
+      pdfBtn.textContent = originalLabel;
+    }).catch(()=>{
+      if(wrapper.parentNode) document.body.removeChild(wrapper);
+      pdfBtn.disabled = false;
+      pdfBtn.textContent = originalLabel;
+    });
+  }
+
+  function coreCard(val, lbl, group, basis){
+    return `<div class="core-card">
+      <div class="val">${val}</div>
+      <div class="lbl">${lbl}</div>
+      <div class="basis">${group}<br>${basis}</div>
+    </div>`;
+  }
+
+  function section(idx, title, body){
+    return `<div class="section">
+      <div class="section-title"><span class="idx">${idx}</span><h2>${title}</h2><span class="line"></span></div>
+      ${body}
+    </div>`;
+  }
+
+  applyStaticLanguage(currentLang);
+
+})();
+</script>
+</body>
+</html>
